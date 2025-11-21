@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jogo Anti-Golpes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ESTILOS (CSS) -->
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #182848, #4b6cb7);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .game-container {
+      background: #ffffff11;
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(6px);
+    }
+
+    .title {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      opacity: 0.9;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #00000044;
+      padding: 6px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .badge span.icon {
+      font-size: 1.1rem;
+    }
+
+    .question-box {
+      background: #00000055;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .phase-label {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+      margin-top: 10px;
+    }
+
+    .answer-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.98rem;
+      text-align: left;
+      background: #ffffffdd;
+      color: #222;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+    }
+
+    .answer-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .answer-btn.correct {
+      background: #2ecc71;
+      color: #fff;
+    }
+
+    .answer-btn.wrong {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1c40f;
+      color: #333;
+      font-weight: 600;
+      flex: 1;
+      justify-content: center;
+      min-width: 130px;
+    }
+
+    .btn.secondary {
+      background: #ffffff33;
+      color: #fff;
+      border: 1px solid #ffffff55;
+      font-weight: 500;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback.success {
+      color: #2ecc71;
+    }
+
+    .feedback.error {
+      color: #ffb3b3;
+    }
+
+    .progress {
+      text-align: center;
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .game-container {
+        border-radius: 0;
+        min-height: 100vh;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="title">Jogo Anti-Golpes</div>
+    <div class="subtitle">Ajude a Vovó Esperta a escapar dos golpistas! 💸🚫</div>
+
+    <div class="status-bar">
+      <div class="badge">
+        <span class="icon">💰</span>
+        <span id="coinsLabel">Moedas de segurança: <strong>0</strong></span>
+      </div>
+      <div class="badge">
+        <span class="icon">🧠</span>
+        <span id="powerupLabel">Desconfiança Saudável: <strong>1</strong></span>
+      </div>
+    </div>
+
+    <div class="question-box">
+      <div class="phase-label" id="phaseLabel"></div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="answers" id="answersContainer"></div>
+
+    <div class="actions">
+      <button id="powerupBtn" class="btn" type="button">
+        🧐 Usar Desconfiança Saudável
+      </button>
+      <button id="nextBtn" class="btn secondary" type="button" disabled>
+        👉 Próxima pergunta
+      </button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+    <div id="progress" class="progress"></div>
+  </div>
+
+  <!-- SCRIPT (JS) -->
+  <script>
+    // Perguntas do jogo
+    const questions = [
+      {
+        phase: "Fase 1 – Golpe do WhatsApp (falso parente)",
+        text: "Você recebe mensagem de um número desconhecido dizendo: 'Mãe, perdi o celular. Me ajuda urgente!'. O que fazer?",
+        answers: [
+          { text: "Mandar dinheiro para resolver rápido.", correct: false },
+          { text: "Ligar para o parente no número original.", correct: true },
+          { text: "Responder pedindo mais detalhes e depois enviar dinheiro.", correct: false }
+        ]
+      },
+      {
+        phase: "Fase 2 – Link falso (phishing)",
+        text: "Um link promete atualizar seus dados do banco e o endereço é estranho, terminando em '.xyz'. O que você faz?",
+        answers: [
+          { text: "Não clica e verifica direto no app oficial do banco.", correct: true },
+          { text: "Clica para ver o que acontece.", correct: false },
+          { text: "Envia o link para amigos aproveitarem também.", correct: false }
+        ]
+      },
+      {
+        phase: "Fase 3 – Central falsa do banco",
+        text: "Você recebe ligação do 'banco', desliga e liga para o número correto, mas continua falando com a mesma pessoa. Como evitar esse golpe?",
+        answers: [
+          { text: "Ligar de volta imediatamente até conseguir atendimento.", correct: false },
+          { text: "Esperar alguns minutos ou usar outro telefone para ligar ao banco.", correct: true },
+          { text: "Passar a senha logo para resolver mais rápido.", correct: false }
+        ]
+      },
+      {
+        phase: "Fase 4 – Sequestro falso / filho chorando",
+        text: "Uma voz chorando diz que sequestrou seu filho e exige dinheiro imediato. O que você faz?",
+        answers: [
+          { text: "Mantém a calma e liga para o familiar por outro telefone.", correct: true },
+          { text: "Obedece a tudo para salvar seu filho.", correct: false },
+          { text: "Fica na linha negociando com o golpista.", correct: false }
+        ]
+      },
+      {
+        phase: "Fase 5 – Golpe do bilhete premiado",
+        text: "Um desconhecido diz que tem um bilhete premiado, mas precisa que você 'adiant​e' dinheiro para dividir o prêmio. Qual atitude segura?",
+        answers: [
+          { text: "Recusa: bilhete premiado não exige pagamento antecipado.", correct: true },
+          { text: "Paga um valor menor para garantir parte do prêmio.", correct: false },
+          { text: "Pega o bilhete e corre para a lotérica.", correct: false }
+        ]
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let coins = 0;
+    let powerups = 1;
+    let questionAnswered = false;
+
+    const phaseLabel = document.getElementById("phaseLabel");
+    const questionText = document.getElementById("questionText");
+    const answersContainer = document.getElementById("answersContainer");
+    const coinsLabel = document.getElementById("coinsLabel");
+    const powerupLabel = document.getElementById("powerupLabel");
+    const feedbackEl = document.getElementById("feedback");
+    const progressEl = document.getElementById("progress");
+    const powerupBtn = document.getElementById("powerupBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function updateStatus() {
+      coinsLabel.innerHTML = `Moedas de segurança: <strong>${coins}</strong>`;
+      powerupLabel.innerHTML = `Desconfiança Saudável: <strong>${powerups}</strong>`;
+      progressEl.textContent = `Pergunta ${currentQuestionIndex + 1} de ${questions.length}`;
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestionIndex];
+      questionAnswered = false;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      nextBtn.disabled = true;
+
+      phaseLabel.textContent = q.phase;
+      questionText.textContent = q.text;
+
+      answersContainer.innerHTML = "";
+      q.answers.forEach((ans, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.textContent = ans.text;
+        btn.dataset.index = idx;
+        btn.addEventListener("click", () => handleAnswer(idx));
+        answersContainer.appendChild(btn);
+      });
+
+      updateStatus();
+      updatePowerupButton();
+    }
+
+    function handleAnswer(answerIndex) {
+      if (questionAnswered) return;
+      questionAnswered = true;
+
+      const q = questions[currentQuestionIndex];
+      const buttons = answersContainer.querySelectorAll(".answer-btn");
+      const chosen = q.answers[answerIndex];
+
+      buttons.forEach((btn, idx) => {
+        const isCorrect = q.answers[idx].correct;
+        if (isCorrect) {
+          btn.classList.add("correct");
+        }
+        if (idx === answerIndex && !isCorrect) {
+          btn.classList.add("wrong");
+        }
+        btn.disabled = true;
+      });
+
+      if (chosen.correct) {
+        coins += 10;
+        feedbackEl.textContent = "Acertou! +10 moedas de segurança 💰";
+        feedbackEl.className = "feedback success";
+      } else {
+        feedbackEl.textContent = "Ops, cuidado! Essa atitude é arriscada. 😥";
+        feedbackEl.className = "feedback error";
+      }
+
+      updateStatus();
+      nextBtn.disabled = false;
+    }
+
+    function usePowerup() {
+      if (powerups <= 0 || questionAnswered) return;
+
+      const q = questions[currentQuestionIndex];
+      const wrongIndexes = q.answers
+        .map((ans, idx) => ({ ans, idx }))
+        .filter(item => !item.ans.correct)
+        .map(item => item.idx);
+
+      if (wrongIndexes.length === 0) return;
+
+      const removeIndex = wrongIndexes[Math.floor(Math.random() * wrongIndexes.length)];
+      const buttons = answersContainer.querySelectorAll(".answer-btn");
+      const btnToDisable = buttons[removeIndex];
+      if (btnToDisable && !btnToDisable.disabled) {
+        btnToDisable.disabled = true;
+        btnToDisable.style.opacity = "0.4";
+      }
+
+      powerups -= 1;
+      feedbackEl.textContent = "Desconfiança Saudável ativada! Uma opção perigosa foi removida. 🧐";
+      feedbackEl.className = "feedback success";
+      updateStatus();
+      updatePowerupButton();
+    }
+
+    function updatePowerupButton() {
+      powerupBtn.disabled = powerups <= 0 || questionAnswered;
+    }
+
+    function nextQuestion() {
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+      } else {
+        endGame();
+      }
+    }
+
+    function endGame() {
+      questionText.textContent = "Parabéns! Você ajudou a Vovó Esperta a escapar de vários golpes. 👏";
+      phaseLabel.textContent = "Fim do jogo";
+      answersContainer.innerHTML = "";
+      feedbackEl.className = "feedback success";
+      feedbackEl.textContent = `Você acumulou ${coins} moedas de segurança. Continue sempre desconfiando de situações estranhas!`;
+      nextBtn.disabled = true;
+      powerupBtn.disabled = true;
+      progressEl.textContent = "";
+    }
+
+    // Eventos dos botões
+    powerupBtn.addEventListener("click", usePowerup);
+    nextBtn.addEventListener("click", nextQuestion);
+
+    // Iniciar jogo
+    loadQuestion();
+  </script>
+</body>
+</html>
