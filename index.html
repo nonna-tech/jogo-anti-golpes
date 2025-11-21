@@ -1,686 +1,248 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
+  <meta meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jogo Anti-Golpes</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- ESTILOS (CSS) -->
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
     body {
       margin: 0;
       padding: 0;
-      background: linear-gradient(180deg, #182848, #4b6cb7);
-      color: #fff;
+      background: #2c3e50;
+      color: white;
+      font-family: Arial, sans-serif;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
     }
 
-    .game-container {
-      background: #ffffff11;
-      border-radius: 16px;
-      padding: 16px;
-      max-width: 520px;
-      width: 100%;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    .game-box {
+      width: 95%;
+      max-width: 550px;
+      padding: 20px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 14px;
       backdrop-filter: blur(6px);
     }
 
-    .title {
-      text-align: center;
-      font-size: 1.7rem;
-      margin-bottom: 4px;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      text-align: center;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
-      opacity: 0.9;
-    }
-
-    .status-bar {
+    .avatar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .badge {
-      background: #00000044;
-      padding: 6px 10px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-    }
-
-    .badge span.icon {
-      font-size: 1.1rem;
-    }
-
-    /* MAPA DE FASES */
-    .map-section {
-      margin-bottom: 12px;
-    }
-
-    .map-header {
-      font-size: 0.9rem;
-      margin-bottom: 4px;
-      opacity: 0.9;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .map-header span.icon {
-      font-size: 1.1rem;
-    }
-
-    .map-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .map-arrow {
-      border: none;
-      border-radius: 999px;
-      width: 34px;
-      height: 34px;
-      display: flex;
-      align-items: center;
       justify-content: center;
-      background: #ffffff33;
-      color: #fff;
-      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .avatar img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid #f1c40f;
+      object-fit: cover;
+      background: #fffbe6;
+    }
+
+    h1, h3 {
+      text-align: center;
+      margin: 5px 0;
+    }
+
+    .question {
+      background: rgba(0,0,0,0.4);
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
       font-size: 1.1rem;
     }
 
-    .map-arrow:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-
-    .phase-map {
-      flex: 1;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 2px;
-    }
-
-    .phase-node {
-      min-width: 62px;
-      max-width: 72px;
-      height: 62px;
-      border-radius: 999px;
-      border: none;
-      background: #ffffff22;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      cursor: pointer;
-      padding: 4px;
-      transition: transform 0.1s, box-shadow 0.1s, background 0.1s, border 0.1s;
-    }
-
-    .phase-node .icon {
-      font-size: 1.2rem;
-      margin-bottom: 2px;
-    }
-
-    .phase-node .label {
-      max-width: 100%;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .phase-node.active {
-      border: 2px solid #f1c40f;
-      box-shadow: 0 0 6px rgba(241, 196, 15, 0.8);
-      background: #ffffff33;
-    }
-
-    .phase-node.completed {
-      background: #2ecc71cc;
-    }
-
-    .phase-node.completed .label {
-      font-weight: 600;
-    }
-
-    /* CAIXA DE PERGUNTA */
-    .question-box {
-      background: #00000055;
-      border-radius: 12px;
+    .answers button {
+      width: 100%;
       padding: 12px;
-      margin-bottom: 12px;
-      font-size: 1rem;
-      line-height: 1.4;
-    }
-
-    .phase-label {
-      font-size: 0.85rem;
-      opacity: 0.9;
-      margin-bottom: 2px;
-      font-weight: 500;
-    }
-
-    .phase-description {
-      font-size: 0.8rem;
-      opacity: 0.9;
-      margin-bottom: 8px;
-    }
-
-    .question-text {
-      font-size: 1rem;
-      font-weight: 500;
-    }
-
-    .answers {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 8px;
-      margin-top: 10px;
-    }
-
-    .answer-btn {
+      margin-top: 8px;
       border: none;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 0.98rem;
-      text-align: left;
-      background: #ffffffdd;
-      color: #222;
+      border-radius: 20px;
+      font-size: 1rem;
       cursor: pointer;
-      transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
     }
 
-    .answer-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-    }
+    .correct { background: #27ae60; color: white; }
+    .wrong { background: #c0392b; color: white; }
 
-    .answer-btn.correct {
-      background: #2ecc71;
-      color: #fff;
-    }
-
-    .answer-btn.wrong {
-      background: #e74c3c;
-      color: #fff;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
+    .next {
+      margin-top: 15px;
+      padding: 12px;
+      width: 100%;
       border: none;
-      border-radius: 999px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
+      border-radius: 20px;
+      background: #3498db;
+      color: white;
+      font-size: 1rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: none;
+    }
+
+    .progress-bar-bg {
+      background: #0005;
+      border-radius: 20px;
+      margin-top: 20px;
+      height: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
       background: #f1c40f;
-      color: #333;
-      font-weight: 600;
-      flex: 1;
-      justify-content: center;
-      min-width: 130px;
+      border-radius: 20px;
+      transition: 0.3s;
     }
 
-    .btn.secondary {
-      background: #ffffff33;
-      color: #fff;
-      border: 1px solid #ffffff55;
-      font-weight: 500;
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-
-    .feedback {
-      min-height: 24px;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-    }
-
-    .feedback.success {
-      color: #2ecc71;
-    }
-
-    .feedback.error {
-      color: #ffb3b3;
-    }
-
-    .progress {
-      text-align: center;
-      font-size: 0.85rem;
-      opacity: 0.9;
-      margin-top: 4px;
-    }
-
-    @media (max-width: 520px) {
-      .game-container {
-        border-radius: 0;
-        min-height: 100vh;
-        max-width: 100%;
-      }
-    }
   </style>
 </head>
+
 <body>
-  <div class="game-container">
-    <div class="title">Jogo Anti-Golpes</div>
-    <div class="subtitle">Ajude a Vovó Esperta a escapar dos golpistas! 💸🚫</div>
 
-    <div class="status-bar">
-      <div class="badge">
-        <span class="icon">💰</span>
-        <span id="coinsLabel">Moedas de segurança: <strong>0</strong></span>
-      </div>
-      <div class="badge">
-        <span class="icon">🧠</span>
-        <span id="powerupLabel">Desconfiança Saudável: <strong>2</strong></span>
-      </div>
-    </div>
+<div class="game-box">
 
-    <!-- MAPA DE FASES -->
-    <div class="map-section">
-      <div class="map-header">
-        <span class="icon">🗺️</span>
-        <span>Mapa de Fases – toque para escolher</span>
-      </div>
-      <div class="map-nav">
-        <button id="mapLeftBtn" class="map-arrow" type="button">⬅</button>
-        <div id="phaseMap" class="phase-map"></div>
-        <button id="mapRightBtn" class="map-arrow" type="button">➡</button>
-      </div>
-    </div>
-
-    <!-- PERGUNTA ATUAL -->
-    <div class="question-box">
-      <div class="phase-label" id="phaseLabel"></div>
-      <div class="phase-description" id="phaseDescription"></div>
-      <div class="question-text" id="questionText"></div>
-    </div>
-
-    <div class="answers" id="answersContainer"></div>
-
-    <div class="actions">
-      <button id="powerupBtn" class="btn" type="button">
-        🧐 Usar Desconfiança Saudável
-      </button>
-      <button id="nextBtn" class="btn secondary" type="button" disabled>
-        👉 Próxima pergunta / fase
-      </button>
-    </div>
-
-    <div id="feedback" class="feedback"></div>
-    <div id="progress" class="progress"></div>
+  <div class="avatar">
+    <img src="img/vovoesperta.png" alt="Vovó Esperta">
   </div>
 
-  <!-- SCRIPT (JS) -->
-  <script>
-    // Fases do jogo com temas de golpes
-    const phases = [
+  <h1>Jogo Anti-Golpes</h1>
+  <h3>Ajude a Vovó Esperta a escapar dos golpes! 👵💸</h3>
+
+  <div id="phaseTitle"><strong>Fase 1:</strong> Golpe do WhatsApp Falso</div>
+
+  <div class="question" id="questionBox">
+    Carregando pergunta...
+  </div>
+
+  <div class="answers" id="answersBox"></div>
+
+  <button class="next" id="nextBtn">Próxima</button>
+
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+
+</div>
+
+<script>
+const phases = [
+  {
+    title: "Golpe do WhatsApp Falso",
+    questions: [
       {
-        name: "WhatsApp falso",
-        icon: "📱",
-        description: "Mensagens de números desconhecidos fingindo ser filho, filha ou parente.",
-        completed: false,
-        questions: [
-          {
-            text: "Você recebe mensagem de um número desconhecido dizendo: 'Mãe, perdi o celular. Me ajuda urgente!'. O que fazer?",
-            answers: [
-              { text: "Mandar dinheiro para resolver rápido.", correct: false },
-              { text: "Ligar para o parente no número original.", correct: true },
-              { text: "Responder pedindo mais detalhes e depois enviar dinheiro.", correct: false }
-            ]
-          }
-        ]
+        q: "Mensagem diz: 'Mãe, perdi o celular e preciso de dinheiro urgente'. O que você faz?",
+        a: ["Enviar o dinheiro logo", "Ligar para o número verdadeiro do parente", "Responder e pedir uma foto"],
+        correct: 1
       },
       {
-        name: "Link falso (phishing)",
-        icon: "🔗",
-        description: "Links estranhos prometendo prêmio, atualização de cadastro ou desbloqueio de conta.",
-        completed: false,
-        questions: [
-          {
-            text: "Um link promete atualizar seus dados do banco e o endereço é estranho, terminando em '.xyz'. O que você faz?",
-            answers: [
-              { text: "Não clica e verifica direto no app oficial do banco.", correct: true },
-              { text: "Clica para ver o que acontece.", correct: false },
-              { text: "Envia o link para amigos aproveitarem também.", correct: false }
-            ]
-          }
-        ]
-      },
-      {
-        name: "Central falsa do banco",
-        icon: "☎️",
-        description: "Golpistas prendem a linha e fingem ser a central oficial, mesmo quando você disca o número certo.",
-        completed: false,
-        questions: [
-          {
-            text: "Você recebe ligação do 'banco', desliga e liga para o número correto, mas continua falando com a mesma pessoa. Como evitar esse golpe?",
-            answers: [
-              { text: "Ligar de volta imediatamente até conseguir atendimento.", correct: false },
-              { text: "Esperar alguns minutos ou usar outro telefone para ligar ao banco.", correct: true },
-              { text: "Passar a senha logo para resolver mais rápido.", correct: false }
-            ]
-          }
-        ]
-      },
-      {
-        name: "Suporte técnico remoto",
-        icon: "💻",
-        description: "Falsos atendentes pedem para instalar aplicativo de acesso remoto no seu celular ou computador.",
-        completed: false,
-        questions: [
-          {
-            text: "Alguém liga dizendo ser do suporte do banco e pede para você instalar um aplicativo de 'acesso remoto'. O que é mais seguro?",
-            answers: [
-              { text: "Instalar o aplicativo e seguir as orientações.", correct: false },
-              { text: "Desligar a ligação e procurar o banco pelos canais oficiais.", correct: true },
-              { text: "Pedir para a pessoa ligar novamente outro dia.", correct: false }
-            ]
-          }
-        ]
-      },
-      {
-        name: "App bancário instalado pelo golpista",
-        icon: "📲",
-        description: "Golpista pega o aparelho ou orienta a instalar apps que dão controle da sua conta.",
-        completed: false,
-        questions: [
-          {
-            text: "Uma pessoa se oferece para 'ajudar' usando seu celular e instalar o app do banco para você. O que fazer?",
-            answers: [
-              { text: "Entregar o celular e deixar a pessoa instalar tudo.", correct: false },
-              { text: "Recusar e dizer que só fará isso sozinho ou com funcionário identificado no banco.", correct: true },
-              { text: "Aceitar a ajuda se a pessoa parecer simpática.", correct: false }
-            ]
-          }
-        ]
-      },
-      {
-        name: "Sequestro falso / filho chorando",
-        icon: "🎭",
-        description: "Ligação com voz chorando dizendo que sequestrou seu filho e exigindo dinheiro imediato.",
-        completed: false,
-        questions: [
-          {
-            text: "Uma voz chorando diz que sequestrou seu filho e exige dinheiro imediato. O que você faz?",
-            answers: [
-              { text: "Mantém a calma e liga para o familiar por outro telefone.", correct: true },
-              { text: "Obedece a tudo para salvar seu filho.", correct: false },
-              { text: "Fica na linha negociando com o golpista.", correct: false }
-            ]
-          }
-        ]
-      },
-      {
-        name: "Bilhete premiado",
-        icon: "🎫",
-        description: "Desconhecido diz ter bilhete premiado e pede dinheiro adiantado para dividir o prêmio.",
-        completed: false,
-        questions: [
-          {
-            text: "Um desconhecido diz que tem um bilhete premiado, mas precisa que você 'adiant​e' dinheiro para dividir o prêmio. Qual atitude segura?",
-            answers: [
-              { text: "Recusa: bilhete premiado não exige pagamento antecipado.", correct: true },
-              { text: "Paga um valor menor para garantir parte do prêmio.", correct: false },
-              { text: "Pega o bilhete e corre para a lotérica.", correct: false }
-            ]
-          }
-        ]
-      },
-      {
-        name: "Ofertas para aposentados",
-        icon: "👴",
-        description: "Ligações oferecendo 'benefício exclusivo' e pedindo dados completos de aposentados.",
-        completed: false,
-        questions: [
-          {
-            text: "Ligam oferecendo 'benefício exclusivo para aposentados' e pedem CPF, número do cartão e outros dados. O que é correto?",
-            answers: [
-              { text: "Passar os dados para não perder a oportunidade.", correct: false },
-              { text: "Não passar dados pessoais e, se quiser, buscar o banco pelos canais oficiais.", correct: true },
-              { text: "Dar apenas o número do cartão, sem a senha.", correct: false }
-            ]
-          }
-        ]
+        q: "Um 'sobrinho' pede PIX imediato. A atitude mais segura é:",
+        a: ["Fazer PIX pequeno", "Confirmar com outro familiar", "Mandar áudio pedindo detalhes"],
+        correct: 1
       }
-    ];
+    ]
+  },
 
-    let currentPhaseIndex = 0;
-    let currentQuestionIndex = 0;
-    let coins = 0;
-    let powerups = 2;
-    let questionAnswered = false;
-
-    const coinsLabel = document.getElementById("coinsLabel");
-    const powerupLabel = document.getElementById("powerupLabel");
-    const feedbackEl = document.getElementById("feedback");
-    const progressEl = document.getElementById("progress");
-    const powerupBtn = document.getElementById("powerupBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const phaseLabel = document.getElementById("phaseLabel");
-    const phaseDescription = document.getElementById("phaseDescription");
-    const questionText = document.getElementById("questionText");
-    const answersContainer = document.getElementById("answersContainer");
-    const phaseMapEl = document.getElementById("phaseMap");
-    const mapLeftBtn = document.getElementById("mapLeftBtn");
-    const mapRightBtn = document.getElementById("mapRightBtn");
-
-    function updateStatus() {
-      const currentPhase = phases[currentPhaseIndex];
-      coinsLabel.innerHTML = `Moedas de segurança: <strong>${coins}</strong>`;
-      powerupLabel.innerHTML = `Desconfiança Saudável: <strong>${powerups}</strong>`;
-      progressEl.textContent = `Fase ${currentPhaseIndex + 1} de ${phases.length} • Pergunta ${currentQuestionIndex + 1} de ${currentPhase.questions.length}`;
-    }
-
-    function renderPhaseMap() {
-      phaseMapEl.innerHTML = "";
-      phases.forEach((phase, index) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "phase-node";
-        if (index === currentPhaseIndex) {
-          btn.classList.add("active");
-        }
-        if (phase.completed) {
-          btn.classList.add("completed");
-        }
-        btn.innerHTML = `
-          <span class="icon">${phase.icon}</span>
-          <span class="label">${index + 1}</span>
-        `;
-        btn.addEventListener("click", () => {
-          currentPhaseIndex = index;
-          currentQuestionIndex = 0;
-          loadQuestion();
-          renderPhaseMap();
-        });
-        phaseMapEl.appendChild(btn);
-      });
-
-      // Atualiza setas (só estética; pode navegar mesmo assim)
-      mapLeftBtn.disabled = currentPhaseIndex === 0;
-      mapRightBtn.disabled = currentPhaseIndex === phases.length - 1;
-    }
-
-    function loadQuestion() {
-      const currentPhase = phases[currentPhaseIndex];
-      const q = currentPhase.questions[currentQuestionIndex];
-
-      questionAnswered = false;
-      feedbackEl.textContent = "";
-      feedbackEl.className = "feedback";
-      nextBtn.disabled = true;
-
-      phaseLabel.textContent = `${currentPhase.icon} Fase ${currentPhaseIndex + 1} – ${currentPhase.name}`;
-      phaseDescription.textContent = currentPhase.description;
-      questionText.textContent = q.text;
-
-      answersContainer.innerHTML = "";
-      q.answers.forEach((ans, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "answer-btn";
-        btn.textContent = ans.text;
-        btn.dataset.index = idx;
-        btn.addEventListener("click", () => handleAnswer(idx));
-        answersContainer.appendChild(btn);
-      });
-
-      updateStatus();
-      updatePowerupButton();
-    }
-
-    function handleAnswer(answerIndex) {
-      if (questionAnswered) return;
-      questionAnswered = true;
-
-      const currentPhase = phases[currentPhaseIndex];
-      const q = currentPhase.questions[currentQuestionIndex];
-      const buttons = answersContainer.querySelectorAll(".answer-btn");
-      const chosen = q.answers[answerIndex];
-
-      buttons.forEach((btn, idx) => {
-        const isCorrect = q.answers[idx].correct;
-        if (isCorrect) {
-          btn.classList.add("correct");
-        }
-        if (idx === answerIndex && !isCorrect) {
-          btn.classList.add("wrong");
-        }
-        btn.disabled = true;
-      });
-
-      if (chosen.correct) {
-        coins += 10;
-        feedbackEl.textContent = "Acertou! +10 moedas de segurança 💰";
-        feedbackEl.className = "feedback success";
-      } else {
-        feedbackEl.textContent = "Ops, cuidado! Essa atitude é arriscada. 😥";
-        feedbackEl.className = "feedback error";
+  {
+    title: "Link falso (Phishing)",
+    questions: [
+      {
+        q: "Chega um link estranho dizendo para atualizar dados do banco. O que fazer?",
+        a: ["Ignorar e acessar o app oficial", "Clicar para ver", "Mandar para amigos"],
+        correct: 0
+      },
+      {
+        q: "SMS diz que sua conta será bloqueada hoje se não clicar no link. O correto é:",
+        a: ["Clicar rápido", "Ignorar e entrar no app oficial", "Encaminhar no grupo"],
+        correct: 1
       }
+    ]
+  },
+];
 
-      updateStatus();
-      nextBtn.disabled = false;
-    }
+let phaseIndex = 0;
+let questionIndex = 0;
 
-    function usePowerup() {
-      if (powerups <= 0 || questionAnswered) return;
+function loadQuestion() {
+  const phase = phases[phaseIndex];
+  const qData = phase.questions[questionIndex];
 
-      const currentPhase = phases[currentPhaseIndex];
-      const q = currentPhase.questions[currentQuestionIndex];
-      const wrongIndexes = q.answers
-        .map((ans, idx) => ({ ans, idx }))
-        .filter(item => !item.ans.correct)
-        .map(item => item.idx);
+  document.getElementById("phaseTitle").innerHTML =
+    `<strong>Fase ${phaseIndex + 1}:</strong> ${phase.title}`;
 
-      if (wrongIndexes.length === 0) return;
+  document.getElementById("questionBox").textContent = qData.q;
 
-      const removeIndex = wrongIndexes[Math.floor(Math.random() * wrongIndexes.length)];
-      const buttons = answersContainer.querySelectorAll(".answer-btn");
-      const btnToDisable = buttons[removeIndex];
-      if (btnToDisable && !btnToDisable.disabled) {
-        btnToDisable.disabled = true;
-        btnToDisable.style.opacity = "0.4";
-      }
+  const answersBox = document.getElementById("answersBox");
+  answersBox.innerHTML = "";
 
-      powerups -= 1;
-      feedbackEl.textContent = "Desconfiança Saudável ativada! Uma opção perigosa foi removida. 🧐";
-      feedbackEl.className = "feedback success";
-      updateStatus();
-      updatePowerupButton();
-    }
+  qData.a.forEach((txt, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = txt;
+    btn.onclick = () => checkAnswer(i);
+    answersBox.appendChild(btn);
+  });
 
-    function updatePowerupButton() {
-      powerupBtn.disabled = powerups <= 0 || questionAnswered;
-    }
+  document.getElementById("nextBtn").style.display = "none";
+}
 
-    function nextQuestion() {
-      const currentPhase = phases[currentPhaseIndex];
-      if (currentQuestionIndex < currentPhase.questions.length - 1) {
-        currentQuestionIndex++;
-        loadQuestion();
-      } else {
-        endPhase();
-      }
-    }
+function checkAnswer(i) {
+  const phase = phases[phaseIndex];
+  const qData = phase.questions[questionIndex];
 
-    function endPhase() {
-      const currentPhase = phases[currentPhaseIndex];
-      currentPhase.completed = true;
-      feedbackEl.className = "feedback success";
+  const buttons = document.querySelectorAll("#answersBox button");
 
-      // Verifica se todas as fases foram concluídas
-      const allDone = phases.every(p => p.completed);
+  buttons.forEach((b, index) => {
+    b.disabled = true;
+    if (index === qData.correct) b.classList.add("correct");
+    if (index === i && i !== qData.correct) b.classList.add("wrong");
+  });
 
-      if (allDone) {
-        questionText.textContent = "Parabéns! Você concluiu todas as fases e ajudou a Vovó Esperta a escapar de vários golpes. 👏";
-        phaseDescription.textContent = "";
-        feedbackEl.textContent = `Você acumulou ${coins} moedas de segurança. Continue sempre desconfiando de situações estranhas!`;
-        answersContainer.innerHTML = "";
-        nextBtn.disabled = true;
-        powerupBtn.disabled = true;
-        progressEl.textContent = "";
-      } else {
-        feedbackEl.textContent = "Fase concluída! Selecione outra fase no mapa para continuar. ✅";
-        nextBtn.disabled = true;
-      }
+  document.getElementById("nextBtn").style.display = "block";
 
-      renderPhaseMap();
-    }
+  updateProgress();
+}
 
-    function movePhase(direction) {
-      const newIndex = currentPhaseIndex + direction;
-      if (newIndex < 0 || newIndex >= phases.length) return;
-      currentPhaseIndex = newIndex;
-      currentQuestionIndex = 0;
-      loadQuestion();
-      renderPhaseMap();
-    }
+function nextQuestion() {
+  const phase = phases[phaseIndex];
 
-    // Eventos
-    powerupBtn.addEventListener("click", usePowerup);
-    nextBtn.addEventListener("click", nextQuestion);
-    mapLeftBtn.addEventListener("click", () => movePhase(-1));
-    mapRightBtn.addEventListener("click", () => movePhase(1));
+  if (questionIndex < phase.questions.length - 1) {
+    questionIndex++;
+  } else {
+    phaseIndex++;
+    questionIndex = 0;
+  }
 
-    // Iniciar jogo
-    renderPhaseMap();
-    loadQuestion();
-  </script>
+  if (phaseIndex >= phases.length) {
+    endGame();
+    return;
+  }
+
+  loadQuestion();
+}
+
+function updateProgress() {
+  const total = phases.length * phases[0].questions.length;
+  const current = phaseIndex * phases[0].questions.length + questionIndex + 1;
+
+  const percent = (current / total) * 100;
+  document.getElementById("progressFill").style.width = percent + "%";
+}
+
+function endGame() {
+  document.getElementById("phaseTitle").textContent = "Parabéns! 🎉";
+  document.getElementById("questionBox").textContent =
+    "Você concluiu todas as fases e ajudou a Vovó Esperta a escapar dos golpes!";
+  document.getElementById("answersBox").innerHTML = "";
+  document.getElementById("nextBtn").style.display = "none";
+}
+
+document.getElementById("nextBtn").onclick = nextQuestion;
+
+loadQuestion();
+
+</script>
+
 </body>
 </html>
 
