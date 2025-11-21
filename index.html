@@ -27,7 +27,7 @@
       background: #ffffff11;
       border-radius: 16px;
       padding: 16px;
-      max-width: 480px;
+      max-width: 520px;
       width: 100%;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
       backdrop-filter: blur(6px);
@@ -35,7 +35,7 @@
 
     .title {
       text-align: center;
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       margin-bottom: 4px;
       font-weight: 700;
     }
@@ -71,6 +71,102 @@
       font-size: 1.1rem;
     }
 
+    /* MAPA DE FASES */
+    .map-section {
+      margin-bottom: 12px;
+    }
+
+    .map-header {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-header span.icon {
+      font-size: 1.1rem;
+    }
+
+    .map-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-arrow {
+      border: none;
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff33;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .map-arrow:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .phase-map {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px;
+    }
+
+    .phase-node {
+      min-width: 62px;
+      max-width: 72px;
+      height: 62px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff22;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      cursor: pointer;
+      padding: 4px;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.1s, border 0.1s;
+    }
+
+    .phase-node .icon {
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+
+    .phase-node .label {
+      max-width: 100%;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .phase-node.active {
+      border: 2px solid #f1c40f;
+      box-shadow: 0 0 6px rgba(241, 196, 15, 0.8);
+      background: #ffffff33;
+    }
+
+    .phase-node.completed {
+      background: #2ecc71cc;
+    }
+
+    .phase-node.completed .label {
+      font-weight: 600;
+    }
+
+    /* CAIXA DE PERGUNTA */
     .question-box {
       background: #00000055;
       border-radius: 12px;
@@ -82,8 +178,15 @@
 
     .phase-label {
       font-size: 0.85rem;
-      opacity: 0.85;
-      margin-bottom: 4px;
+      opacity: 0.9;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+
+    .phase-description {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      margin-bottom: 8px;
     }
 
     .question-text {
@@ -183,7 +286,7 @@
       margin-top: 4px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .game-container {
         border-radius: 0;
         min-height: 100vh;
@@ -204,12 +307,27 @@
       </div>
       <div class="badge">
         <span class="icon">🧠</span>
-        <span id="powerupLabel">Desconfiança Saudável: <strong>1</strong></span>
+        <span id="powerupLabel">Desconfiança Saudável: <strong>2</strong></span>
       </div>
     </div>
 
+    <!-- MAPA DE FASES -->
+    <div class="map-section">
+      <div class="map-header">
+        <span class="icon">🗺️</span>
+        <span>Mapa de Fases – toque para escolher</span>
+      </div>
+      <div class="map-nav">
+        <button id="mapLeftBtn" class="map-arrow" type="button">⬅</button>
+        <div id="phaseMap" class="phase-map"></div>
+        <button id="mapRightBtn" class="map-arrow" type="button">➡</button>
+      </div>
+    </div>
+
+    <!-- PERGUNTA ATUAL -->
     <div class="question-box">
       <div class="phase-label" id="phaseLabel"></div>
+      <div class="phase-description" id="phaseDescription"></div>
       <div class="question-text" id="questionText"></div>
     </div>
 
@@ -220,7 +338,7 @@
         🧐 Usar Desconfiança Saudável
       </button>
       <button id="nextBtn" class="btn secondary" type="button" disabled>
-        👉 Próxima pergunta
+        👉 Próxima pergunta / fase
       </button>
     </div>
 
@@ -230,84 +348,206 @@
 
   <!-- SCRIPT (JS) -->
   <script>
-    // Perguntas do jogo
-    const questions = [
+    // Fases do jogo com temas de golpes
+    const phases = [
       {
-        phase: "Fase 1 – Golpe do WhatsApp (falso parente)",
-        text: "Você recebe mensagem de um número desconhecido dizendo: 'Mãe, perdi o celular. Me ajuda urgente!'. O que fazer?",
-        answers: [
-          { text: "Mandar dinheiro para resolver rápido.", correct: false },
-          { text: "Ligar para o parente no número original.", correct: true },
-          { text: "Responder pedindo mais detalhes e depois enviar dinheiro.", correct: false }
+        name: "WhatsApp falso",
+        icon: "📱",
+        description: "Mensagens de números desconhecidos fingindo ser filho, filha ou parente.",
+        completed: false,
+        questions: [
+          {
+            text: "Você recebe mensagem de um número desconhecido dizendo: 'Mãe, perdi o celular. Me ajuda urgente!'. O que fazer?",
+            answers: [
+              { text: "Mandar dinheiro para resolver rápido.", correct: false },
+              { text: "Ligar para o parente no número original.", correct: true },
+              { text: "Responder pedindo mais detalhes e depois enviar dinheiro.", correct: false }
+            ]
+          }
         ]
       },
       {
-        phase: "Fase 2 – Link falso (phishing)",
-        text: "Um link promete atualizar seus dados do banco e o endereço é estranho, terminando em '.xyz'. O que você faz?",
-        answers: [
-          { text: "Não clica e verifica direto no app oficial do banco.", correct: true },
-          { text: "Clica para ver o que acontece.", correct: false },
-          { text: "Envia o link para amigos aproveitarem também.", correct: false }
+        name: "Link falso (phishing)",
+        icon: "🔗",
+        description: "Links estranhos prometendo prêmio, atualização de cadastro ou desbloqueio de conta.",
+        completed: false,
+        questions: [
+          {
+            text: "Um link promete atualizar seus dados do banco e o endereço é estranho, terminando em '.xyz'. O que você faz?",
+            answers: [
+              { text: "Não clica e verifica direto no app oficial do banco.", correct: true },
+              { text: "Clica para ver o que acontece.", correct: false },
+              { text: "Envia o link para amigos aproveitarem também.", correct: false }
+            ]
+          }
         ]
       },
       {
-        phase: "Fase 3 – Central falsa do banco",
-        text: "Você recebe ligação do 'banco', desliga e liga para o número correto, mas continua falando com a mesma pessoa. Como evitar esse golpe?",
-        answers: [
-          { text: "Ligar de volta imediatamente até conseguir atendimento.", correct: false },
-          { text: "Esperar alguns minutos ou usar outro telefone para ligar ao banco.", correct: true },
-          { text: "Passar a senha logo para resolver mais rápido.", correct: false }
+        name: "Central falsa do banco",
+        icon: "☎️",
+        description: "Golpistas prendem a linha e fingem ser a central oficial, mesmo quando você disca o número certo.",
+        completed: false,
+        questions: [
+          {
+            text: "Você recebe ligação do 'banco', desliga e liga para o número correto, mas continua falando com a mesma pessoa. Como evitar esse golpe?",
+            answers: [
+              { text: "Ligar de volta imediatamente até conseguir atendimento.", correct: false },
+              { text: "Esperar alguns minutos ou usar outro telefone para ligar ao banco.", correct: true },
+              { text: "Passar a senha logo para resolver mais rápido.", correct: false }
+            ]
+          }
         ]
       },
       {
-        phase: "Fase 4 – Sequestro falso / filho chorando",
-        text: "Uma voz chorando diz que sequestrou seu filho e exige dinheiro imediato. O que você faz?",
-        answers: [
-          { text: "Mantém a calma e liga para o familiar por outro telefone.", correct: true },
-          { text: "Obedece a tudo para salvar seu filho.", correct: false },
-          { text: "Fica na linha negociando com o golpista.", correct: false }
+        name: "Suporte técnico remoto",
+        icon: "💻",
+        description: "Falsos atendentes pedem para instalar aplicativo de acesso remoto no seu celular ou computador.",
+        completed: false,
+        questions: [
+          {
+            text: "Alguém liga dizendo ser do suporte do banco e pede para você instalar um aplicativo de 'acesso remoto'. O que é mais seguro?",
+            answers: [
+              { text: "Instalar o aplicativo e seguir as orientações.", correct: false },
+              { text: "Desligar a ligação e procurar o banco pelos canais oficiais.", correct: true },
+              { text: "Pedir para a pessoa ligar novamente outro dia.", correct: false }
+            ]
+          }
         ]
       },
       {
-        phase: "Fase 5 – Golpe do bilhete premiado",
-        text: "Um desconhecido diz que tem um bilhete premiado, mas precisa que você 'adiant​e' dinheiro para dividir o prêmio. Qual atitude segura?",
-        answers: [
-          { text: "Recusa: bilhete premiado não exige pagamento antecipado.", correct: true },
-          { text: "Paga um valor menor para garantir parte do prêmio.", correct: false },
-          { text: "Pega o bilhete e corre para a lotérica.", correct: false }
+        name: "App bancário instalado pelo golpista",
+        icon: "📲",
+        description: "Golpista pega o aparelho ou orienta a instalar apps que dão controle da sua conta.",
+        completed: false,
+        questions: [
+          {
+            text: "Uma pessoa se oferece para 'ajudar' usando seu celular e instalar o app do banco para você. O que fazer?",
+            answers: [
+              { text: "Entregar o celular e deixar a pessoa instalar tudo.", correct: false },
+              { text: "Recusar e dizer que só fará isso sozinho ou com funcionário identificado no banco.", correct: true },
+              { text: "Aceitar a ajuda se a pessoa parecer simpática.", correct: false }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Sequestro falso / filho chorando",
+        icon: "🎭",
+        description: "Ligação com voz chorando dizendo que sequestrou seu filho e exigindo dinheiro imediato.",
+        completed: false,
+        questions: [
+          {
+            text: "Uma voz chorando diz que sequestrou seu filho e exige dinheiro imediato. O que você faz?",
+            answers: [
+              { text: "Mantém a calma e liga para o familiar por outro telefone.", correct: true },
+              { text: "Obedece a tudo para salvar seu filho.", correct: false },
+              { text: "Fica na linha negociando com o golpista.", correct: false }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Bilhete premiado",
+        icon: "🎫",
+        description: "Desconhecido diz ter bilhete premiado e pede dinheiro adiantado para dividir o prêmio.",
+        completed: false,
+        questions: [
+          {
+            text: "Um desconhecido diz que tem um bilhete premiado, mas precisa que você 'adiant​e' dinheiro para dividir o prêmio. Qual atitude segura?",
+            answers: [
+              { text: "Recusa: bilhete premiado não exige pagamento antecipado.", correct: true },
+              { text: "Paga um valor menor para garantir parte do prêmio.", correct: false },
+              { text: "Pega o bilhete e corre para a lotérica.", correct: false }
+            ]
+          }
+        ]
+      },
+      {
+        name: "Ofertas para aposentados",
+        icon: "👴",
+        description: "Ligações oferecendo 'benefício exclusivo' e pedindo dados completos de aposentados.",
+        completed: false,
+        questions: [
+          {
+            text: "Ligam oferecendo 'benefício exclusivo para aposentados' e pedem CPF, número do cartão e outros dados. O que é correto?",
+            answers: [
+              { text: "Passar os dados para não perder a oportunidade.", correct: false },
+              { text: "Não passar dados pessoais e, se quiser, buscar o banco pelos canais oficiais.", correct: true },
+              { text: "Dar apenas o número do cartão, sem a senha.", correct: false }
+            ]
+          }
         ]
       }
     ];
 
+    let currentPhaseIndex = 0;
     let currentQuestionIndex = 0;
     let coins = 0;
-    let powerups = 1;
+    let powerups = 2;
     let questionAnswered = false;
 
-    const phaseLabel = document.getElementById("phaseLabel");
-    const questionText = document.getElementById("questionText");
-    const answersContainer = document.getElementById("answersContainer");
     const coinsLabel = document.getElementById("coinsLabel");
     const powerupLabel = document.getElementById("powerupLabel");
     const feedbackEl = document.getElementById("feedback");
     const progressEl = document.getElementById("progress");
     const powerupBtn = document.getElementById("powerupBtn");
     const nextBtn = document.getElementById("nextBtn");
+    const phaseLabel = document.getElementById("phaseLabel");
+    const phaseDescription = document.getElementById("phaseDescription");
+    const questionText = document.getElementById("questionText");
+    const answersContainer = document.getElementById("answersContainer");
+    const phaseMapEl = document.getElementById("phaseMap");
+    const mapLeftBtn = document.getElementById("mapLeftBtn");
+    const mapRightBtn = document.getElementById("mapRightBtn");
 
     function updateStatus() {
+      const currentPhase = phases[currentPhaseIndex];
       coinsLabel.innerHTML = `Moedas de segurança: <strong>${coins}</strong>`;
       powerupLabel.innerHTML = `Desconfiança Saudável: <strong>${powerups}</strong>`;
-      progressEl.textContent = `Pergunta ${currentQuestionIndex + 1} de ${questions.length}`;
+      progressEl.textContent = `Fase ${currentPhaseIndex + 1} de ${phases.length} • Pergunta ${currentQuestionIndex + 1} de ${currentPhase.questions.length}`;
+    }
+
+    function renderPhaseMap() {
+      phaseMapEl.innerHTML = "";
+      phases.forEach((phase, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "phase-node";
+        if (index === currentPhaseIndex) {
+          btn.classList.add("active");
+        }
+        if (phase.completed) {
+          btn.classList.add("completed");
+        }
+        btn.innerHTML = `
+          <span class="icon">${phase.icon}</span>
+          <span class="label">${index + 1}</span>
+        `;
+        btn.addEventListener("click", () => {
+          currentPhaseIndex = index;
+          currentQuestionIndex = 0;
+          loadQuestion();
+          renderPhaseMap();
+        });
+        phaseMapEl.appendChild(btn);
+      });
+
+      // Atualiza setas (só estética; pode navegar mesmo assim)
+      mapLeftBtn.disabled = currentPhaseIndex === 0;
+      mapRightBtn.disabled = currentPhaseIndex === phases.length - 1;
     }
 
     function loadQuestion() {
-      const q = questions[currentQuestionIndex];
+      const currentPhase = phases[currentPhaseIndex];
+      const q = currentPhase.questions[currentQuestionIndex];
+
       questionAnswered = false;
       feedbackEl.textContent = "";
       feedbackEl.className = "feedback";
       nextBtn.disabled = true;
 
-      phaseLabel.textContent = q.phase;
+      phaseLabel.textContent = `${currentPhase.icon} Fase ${currentPhaseIndex + 1} – ${currentPhase.name}`;
+      phaseDescription.textContent = currentPhase.description;
       questionText.textContent = q.text;
 
       answersContainer.innerHTML = "";
@@ -328,7 +568,8 @@
       if (questionAnswered) return;
       questionAnswered = true;
 
-      const q = questions[currentQuestionIndex];
+      const currentPhase = phases[currentPhaseIndex];
+      const q = currentPhase.questions[currentQuestionIndex];
       const buttons = answersContainer.querySelectorAll(".answer-btn");
       const chosen = q.answers[answerIndex];
 
@@ -359,7 +600,8 @@
     function usePowerup() {
       if (powerups <= 0 || questionAnswered) return;
 
-      const q = questions[currentQuestionIndex];
+      const currentPhase = phases[currentPhaseIndex];
+      const q = currentPhase.questions[currentQuestionIndex];
       const wrongIndexes = q.answers
         .map((ans, idx) => ({ ans, idx }))
         .filter(item => !item.ans.correct)
@@ -387,31 +629,58 @@
     }
 
     function nextQuestion() {
-      if (currentQuestionIndex < questions.length - 1) {
+      const currentPhase = phases[currentPhaseIndex];
+      if (currentQuestionIndex < currentPhase.questions.length - 1) {
         currentQuestionIndex++;
         loadQuestion();
       } else {
-        endGame();
+        endPhase();
       }
     }
 
-    function endGame() {
-      questionText.textContent = "Parabéns! Você ajudou a Vovó Esperta a escapar de vários golpes. 👏";
-      phaseLabel.textContent = "Fim do jogo";
-      answersContainer.innerHTML = "";
+    function endPhase() {
+      const currentPhase = phases[currentPhaseIndex];
+      currentPhase.completed = true;
       feedbackEl.className = "feedback success";
-      feedbackEl.textContent = `Você acumulou ${coins} moedas de segurança. Continue sempre desconfiando de situações estranhas!`;
-      nextBtn.disabled = true;
-      powerupBtn.disabled = true;
-      progressEl.textContent = "";
+
+      // Verifica se todas as fases foram concluídas
+      const allDone = phases.every(p => p.completed);
+
+      if (allDone) {
+        questionText.textContent = "Parabéns! Você concluiu todas as fases e ajudou a Vovó Esperta a escapar de vários golpes. 👏";
+        phaseDescription.textContent = "";
+        feedbackEl.textContent = `Você acumulou ${coins} moedas de segurança. Continue sempre desconfiando de situações estranhas!`;
+        answersContainer.innerHTML = "";
+        nextBtn.disabled = true;
+        powerupBtn.disabled = true;
+        progressEl.textContent = "";
+      } else {
+        feedbackEl.textContent = "Fase concluída! Selecione outra fase no mapa para continuar. ✅";
+        nextBtn.disabled = true;
+      }
+
+      renderPhaseMap();
     }
 
-    // Eventos dos botões
+    function movePhase(direction) {
+      const newIndex = currentPhaseIndex + direction;
+      if (newIndex < 0 || newIndex >= phases.length) return;
+      currentPhaseIndex = newIndex;
+      currentQuestionIndex = 0;
+      loadQuestion();
+      renderPhaseMap();
+    }
+
+    // Eventos
     powerupBtn.addEventListener("click", usePowerup);
     nextBtn.addEventListener("click", nextQuestion);
+    mapLeftBtn.addEventListener("click", () => movePhase(-1));
+    mapRightBtn.addEventListener("click", () => movePhase(1));
 
     // Iniciar jogo
+    renderPhaseMap();
     loadQuestion();
   </script>
 </body>
 </html>
+
